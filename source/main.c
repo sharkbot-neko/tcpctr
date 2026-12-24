@@ -37,22 +37,56 @@ static bool logWrite(const char *fmt, ...)
 
 /* Override libctru's weak __appInit/__appExit: the default versions call
    aptInit()/hidInit(), which a sysmodule cannot (and should not) use. */
+static bool g_srvInitialized = false;
+static bool g_fsInitialized = false;
+static bool g_sdmcMounted = false;
+
 void __appInit(void)
 {
-    g_srvRes  = srvInit();
-    g_fsRes   = fsInit();
+    g_srvRes = srvInit();
+    if (R_FAILED(g_srvRes))
+        return;
+
+    g_srvInitialized = true;
+
+    g_fsRes = fsInit();
+    if (R_FAILED(g_fsRes))
+        return;
+
+    g_fsInitialized = true;
+
     g_sdmcRes = archiveMountSdmc();
+    if (R_SUCCEEDED(g_sdmcRes))
+        g_sdmcMounted = true;
 }
 
 void __appExit(void)
 {
-    archiveUnmountAll();
-    fsExit();
-    srvExit();
+    if (g_sdmcMounted)
+        archiveUnmountAll();
+
+    if (g_fsInitialized)
+        fsExit();
+
+    if (g_srvInitialized)
+        srvExit();
 }
 
 int main(void)
 {
+    logWrite("MAIN ENTERED\n");
+
+    logWrite("srv: 0x%08X\n", (unsigned)g_srvRes);
+    logWrite("fs: 0x%08X\n", (unsigned)g_fsRes);
+    logWrite("sdmc: 0x%08X\n", (unsigned)g_sdmcRes);
+
+    logWrite("LOG TEST\n");
+
+    if (R_FAILED(g_srvRes) ||
+        R_FAILED(g_fsRes) ||
+        R_FAILED(g_sdmcRes))
+        return 1;
+
     if (!logWrite("=== tcpctr %s starting ===\n", TCPCTR_VERSION))
         return 1;
 

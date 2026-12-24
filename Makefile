@@ -32,7 +32,7 @@ CFLAGS   := -g -Wall -Wextra -O2 -mword-relocations -ffunction-sections $(ARCH)
 CFLAGS   += $(INCLUDE) -D__3DS__
 
 ASFLAGS  := -g $(ARCH)
-LDFLAGS  = -specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+LDFLAGS  = -specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--defsym=__stacksize__=0x40000
 LIBS     := -lctru -lm
 
 LIBDIRS  := $(CTRULIB)
