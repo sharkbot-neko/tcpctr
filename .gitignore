@@ -1,0 +1,8 @@
+*.elf
+build/
+ctrpluginframework/
+
+*.cxi
+*.cia
+*.3dsx
+*.smdh
